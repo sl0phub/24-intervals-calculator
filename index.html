@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interval Training Plan – 2.4km</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 40rem; padding: 1rem; line-height: 1.55; color: #1a1a1a; }
+    h1 { font-size: 1.5rem; margin: .5rem 0; }
+    h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; }
+    h3 { font-size: 1.05rem; margin: 0 0 .25rem; }
+    a { color: #0b57d0; }
+    label { display: block; font-weight: 600; margin-bottom: .25rem; }
+    input, button { font-size: 1.1rem; padding: .6rem .8rem; border-radius: .5rem; border: 1px solid #888; }
+    input { width: 8rem; }
+    button { background: #0b57d0; color: #fff; border-color: #0b57d0; }
+    #error { color: #b00020; min-height: 1.5em; }
+    .card { border: 1px solid #ccc; border-radius: .75rem; padding: .85rem 1rem; margin: .75rem 0; background: #fafafa; }
+    .def { border-left: 4px solid #0b57d0; padding: .25rem .75rem; margin: .75rem 0; background: #f1f5fd; }
+    .def b { display: block; }
+    .row { display: flex; justify-content: space-between; gap: .5rem; border-top: 1px solid #e3e3e3; padding: .35rem 0; }
+    .row:first-of-type { border-top: 0; }
+    .row span:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .meta { color: #555; font-size: .95rem; margin: .25rem 0 0; }
+    #summary { font-weight: 600; }
+    ul, ol { padding-left: 1.25rem; }
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+    th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid #ddd; }
+    small { color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Interval training plan for 2.4km</h1>
+
+  <h2>Your session targets</h2>
+  <form id="form">
+    <label for="goal">Target 2.4km time (m:ss)</label>
+    <input id="goal" placeholder="10:30" inputmode="numeric" autocomplete="off">
+    <button type="submit">Show</button>
+    <div id="error" role="alert"></div>
+  </form>
+  <p id="summary"></p>
+  <div id="sessions"></div>
+
+  <h2>How to run a session</h2>
+  <ol>
+    <li><b>Warm up:</b> 10 to 15 minutes easy jogging, then 4 &times; 20-second strides.</li>
+    <li><b>Run the reps at the stretch time.</b> The time in brackets is the I pace, the slowest you should run. Start each rep controlled and keep the last as fast as the first. If you cannot stay inside the I pace, stop the session early.</li>
+    <li><b>Rest by jogging</b>, not standing. Rest lengths are in each card.</li>
+    <li><b>Cool down:</b> 5 to 10 minutes easy.</li>
+  </ol>
+
+  <h2>Suggested week</h2>
+  <ul>
+    <li>One interval session a week to start; two (at least 3 days apart) once you feel fresh.</li>
+    <li>Everything else is easy running you can talk through. Take at least one full rest day.</li>
+    <li>Rotate sessions so no two weeks in a row are the same. For example: week 1 &ndash; 6 &times; 400; week 2 &ndash; 3 &times; 800; week 3 &ndash; 2 &times; 1200; week 4 &ndash; 4-3-2-1 ladder; then 3-2-1 and repeat.</li>
+    <li>Every 4 to 6 weeks, run a real 2.4km time trial, enter the new time above, and your paces update.</li>
+  </ul>
+
+  <h2>What the numbers mean</h2>
+  <div class="def">
+    <b>VDOT</b>
+    A fitness score worked out from your 2.4km goal time. Higher means faster. Every pace on this page comes from it.
+  </div>
+  <div class="def">
+    <b>Stretch time (your target)</b>
+    The fastest average 400m lap you could run over that distance in one fresh, maximum effort (the "all-out per 400m"). Multiply by the laps to get the all-out time. It gets faster the shorter the distance. Every session below targets the stretch time. 400m and 800m values are estimates, because the VDOT model is only calibrated from about 1500m up.
+  </div>
+  <div class="def">
+    <b>I pace (in brackets, the slowest acceptable time)</b>
+    The speed at which your body uses oxygen at its maximum rate. You can hold it for about 11 minutes in a race. It is the floor: if you cannot hit the stretch time, run no slower than the I pace. Stretch is never shown slower than I pace.
+  </div>
+
+  <p><small>This is general guidance, not medical advice. Stop if you feel pain or dizziness. Rest between reps is not part of the calculated times.</small></p>
+
+  <script src="vdot.js"></script>
+  <script>
+    const fmt = formatTime;
+
+    function sessions(r) {
+      const lap = r.lapSec; // I pace
+      const st = (n) => stretchLapSec(n, r.vdot);
+      const both = (n, laps = 1) => `${fmt(st(n) * laps)} (${fmt(lap * laps)})`;
+      // 6 laps all-out is just your 2.4km pace (about I pace), so the 6 x 400m
+      // stretch is halfway between I pace and a single all-out 400m.
+      const mid = `${fmt((lap + st(1)) / 2)} (${fmt(lap)})`;
+      const ladder = (sets) => sets.map((n) => ({
+        label: `${n} \u00d7 400m`,
+        value: `${both(n)} each`,
+      }));
+      return [
+        {
+          title: "6 \u00d7 400m", km: 2.4,
+          rows: [{ label: "Each 400m", value: mid }],
+          rest: "Rest: 200m jog, about 60\u201390 seconds.",
+        },
+        {
+          title: "3 \u00d7 800m", km: 2.4,
+          rows: [{ label: "Each 800m", value: both(2, 2) }, { label: "Each lap", value: both(2) }],
+          rest: "Rest: 400m jog, about 2 minutes.",
+        },
+        {
+          title: "2 \u00d7 1200m", km: 2.4,
+          rows: [{ label: "Each 1200m", value: both(3, 3) }, { label: "Each lap", value: both(3) }],
+          rest: "Rest: 3 minutes easy jog.",
+        },
+        {
+          title: "Ladder 4-3-2-1 \u00d7 400m", km: 4,
+          rows: ladder([4, 3, 2, 1]),
+          rest: "Rest: 60 seconds jog between reps, 3 minutes between sets. 10 reps in total.",
+        },
+        {
+          title: "Ladder 3-2-1 \u00d7 400m", km: 2.4,
+          rows: ladder([3, 2, 1]),
+          rest: "Rest: 60 seconds jog between reps, 3 minutes between sets. 6 reps in total.",
+        },
+      ];
+    }
+
+    document.getElementById("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const error = document.getElementById("error");
+      const goalSec = parseTime(document.getElementById("goal").value);
+      const out = document.getElementById("sessions");
+      if (Number.isNaN(goalSec) || goalSec < 360 || goalSec > 1800) {
+        error.textContent = "Enter a time like 10:30 (between 6:00 and 30:00).";
+        out.innerHTML = "";
+        document.getElementById("summary").textContent = "";
+        return;
+      }
+      error.textContent = "";
+      const r = calculate(goalSec);
+      document.getElementById("summary").textContent =
+        `VDOT ${r.vdot.toFixed(1)} \u00b7 times are stretch (I pace in brackets)`;
+      out.innerHTML = sessions(r).map((s) =>
+        `<div class="card"><h3>${s.title}</h3><p class="meta">${s.km}km of hard running</p>` +
+        s.rows.map((x) => `<div class="row"><span>${x.label}</span><span>${x.value}</span></div>`).join("") +
+        `<p class="meta">${s.rest}</p></div>`
+      ).join("");
+    });
+  </script>
+</body>
+</html>
