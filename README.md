@@ -4,7 +4,7 @@ A small static page (`index.html`) that turns a target 2.4km time into 400m inte
 
 ## Usage
 
-Open `index.html` in a browser. Enter your target 2.4km time as `m:ss` (e.g. `10:30`) and press Show.
+Open `index.html` in a browser. Enter your target 2.4km time as `mm`, `mm:ss`, `mm.ss` or `mmss` (e.g. `10`, `10:30`, `10.30`, `1030`; a leading zero on the minutes is optional) and press Show.
 
 You get your VDOT and target times for 6×400, 3×800, 2×1200 and the 4-3-2-1 and 3-2-1 ladders.
 

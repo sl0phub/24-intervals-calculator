@@ -73,9 +73,9 @@ function formatTime(sec) {
 }
 
 // Parse "m:ss" or "mm:ss" into seconds; returns NaN if invalid.
-// Also accepts "10" (-> 10:00) and "10.00" (-> 10:00, dot as separator).
+// Also accepts "10" (-> 10:00), "10.30" and "1030" / "930" (-> 10:30 / 9:30).
 function parseTime(str) {
-  const norm = String(str).trim().replace(/^(\d{1,2})$/, "$1:00").replace(/^(\d{1,2})\.(\d{2})$/, "$1:$2");
+  const norm = String(str).trim().replace(/^(\d{1,2})$/, "$1:00").replace(/^(\d{1,2})\.?(\d{2})$/, "$1:$2");
   const match = /^(\d{1,2}):([0-5]\d)$/.exec(norm);
   return match ? Number(match[1]) * 60 + Number(match[2]) : NaN;
 }

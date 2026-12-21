@@ -36,9 +36,10 @@
 
   <h2>Your session targets</h2>
   <form id="form">
-    <label for="goal">Target 2.4km time (m:ss)</label>
-    <input id="goal" placeholder="10:30" inputmode="numeric" autocomplete="off">
+    <label for="goal">Target 2.4km time</label>
+    <input id="goal" placeholder="10:30" inputmode="numeric" autocomplete="off" aria-describedby="formats">
     <button type="submit">Show</button>
+    <span id="formats" class="meta">Accepted time formats: mm, mm:ss, mm.ss, mmss</span>
     <div id="error" role="alert"></div>
   </form>
   <p id="summary"></p>
